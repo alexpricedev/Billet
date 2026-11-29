@@ -179,7 +179,7 @@ Replace any remaining "Billet" references in the kept sections with the project 
 
 Ask them: **"Do you want to keep the MIT license, or remove it?"**
 
-If they want to **keep** it, leave everything as-is and skip to Verify.
+If they want to **keep** it, leave everything as-is and skip to step 7b.
 
 If they want to **remove** it:
 
@@ -194,6 +194,14 @@ If they want to **remove** it:
   ```
 
   (Or let them tell you a different license to swap in.)
+
+## 7b. Register the Conductor settings
+
+Skip this step if `CONDUCTOR_WORKSPACE_NAME` is unset: you aren't running in Conductor.
+
+Conductor keeps a repository's setup script, archive script, run mode and actions in the app, not in the repo. It doesn't read `.conductor/settings.toml` for local workspaces, so a fork is a new Conductor repository with none of them: no Run button, and no `provision` on setup, which leaves every workspace on port 3000 and one shared test database. `.conductor/settings.toml` holds the values to register: `scripts.setup`, `scripts.archive`, `scripts.run_mode`, and the `Run` and `Test` tasks.
+
+If you have Conductor's `UpdateRepositorySettings` tool, call `GetRepositorySettings` first, then `UpdateRepositorySettings` with those values. Keep anything already configured that the file doesn't cover. Otherwise, tell me to paste them into Conductor → Settings → this repository, and list them.
 
 ## 8. Verify
 
