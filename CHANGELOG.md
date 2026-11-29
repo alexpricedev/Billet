@@ -7,6 +7,48 @@ after a merge is documented here under **Breaking changes**.
 Versions follow [semantic versioning](https://semver.org/): a major bump means a fork needs to
 change its own code after merging.
 
+## 7.2.0
+
+Each migration now runs in its own transaction, together with the row that records it. Before,
+`up` ran statement by statement on the pool, so a migration that failed halfway left its first
+tables behind with no `migrations` row. The next boot then ran it again and died on
+`relation already exists` instead of the real error. Now a failure rolls back everything that
+migration did, and migrations that applied before it stay applied. Alongside it: Bun's floor moves
+to 1.4.5, Biome to 2.6.8, and Conductor's scripts move out of the repo into the app's settings.
+
+**No migration, and no fork has code to change**, with one exception. A fork with an *unapplied*
+migration that runs a statement Postgres refuses inside a transaction (`CREATE INDEX CONCURRENTLY`,
+`VACUUM`) now fails at boot with that error. Move the statement out of the migration and run it by
+hand. A migration that has already applied never runs again, so it is unaffected.
+
+### Changed
+
+- **One transaction per migration and per rollback.** `runMigration` and `rollbackMigration` in
+  `src/server/database/migrate.ts` run `up`/`down` and the `migrations` row write inside one
+  `db.begin`. The transaction is wrapped in `guardPool`, so the parameter guard still covers
+  migration code. `migrate.test.ts` covers a failed `up`, a retry after the fix, a failure in the
+  second of three, and a failing `down`.
+- **Bun 1.4.5.** `.bun-version` and `engines.bun` (`>=1.4.5`) moved through the weekly
+  `Bun version` workflow, and CI installs from that file. A fork on an earlier 1.4.x should upgrade
+  so it runs what the suite was run on.
+- **Biome `2.6.7` → `2.6.8`** and **`@types/bun` `1.4.4` → `1.4.5`**, pinned as before. A fork's
+  own lint-clean code gets the new version's checks on the next `bun install`.
+- **Conductor settings are registered in the app.** Conductor no longer reads
+  `.conductor/settings.toml` for local workspaces, so a fresh fork had no Run action and no
+  `provision` on setup, which meant one port and one shared test database for every workspace.
+  `START_PROMPT.md` gains step 7b, which registers the setup and archive scripts, run mode and
+  actions in Conductor's repository settings. The toml stays as the copy those values come from.
+  A fork already set up in Conductor should check Settings → its repository and paste the values
+  from the toml if they are missing.
+
+### Fixed
+
+- **The `Bun version` workflow no longer dies on a leftover branch.** It pushed `bun/<version>`
+  and then asked the job token to open the PR, which GitHub refuses unless the repository allows
+  Actions to create pull requests. The run failed after the push, and the orphan branch made the
+  next run a non-fast-forward. It now force-pushes its own branch, and `runbooks/CI.md` documents
+  the repository setting it needs.
+
 ## 7.1.2
 
 Documentation only: `DESIGN.md` gained an **Interaction patterns** section naming what this stack
