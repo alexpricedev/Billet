@@ -11,8 +11,9 @@
  *
  * `provision` rewrites this workspace's env files to point at resources named
  * after the workspace, creating the databases if they don't exist. `destroy`
- * drops them again. Both are wired into `.conductor/settings.toml`, and both
- * are safe to re-run — Conductor can re-run setup on an existing workspace.
+ * drops them again. Both are Conductor's setup and archive scripts, registered
+ * in its repository settings from the values in `.conductor/settings.toml`, and
+ * both are safe to re-run — Conductor can re-run setup on an existing workspace.
  *
  * Cloud workspaces get neither: `CONDUCTOR_PORT` is unset there and the sandbox
  * has one checkout, so there is nothing to collide with.

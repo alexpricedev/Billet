@@ -1,3 +1,7 @@
+# Conductor doesn't read this file for local workspaces: the setup and archive
+# scripts, run mode and actions live in the app's repository settings. This is
+# the written-down copy to register them from (START_PROMPT.md step 7b does it on
+# a fork's first setup). Legacy personal cloud workspaces still read it directly.
 "$schema" = "https://conductor.build/schemas/settings.repo.schema.json"
 
 [scripts]
