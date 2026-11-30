@@ -46,7 +46,8 @@ bun build ./src/client/main.ts ./src/client/captcha.ts \
 ```
 
 The module graph and per-module byte counts, as Markdown. Mirror the exact
-flags from `build:client` in `package.json` and build to a scratch dir — never to `dist/assets`, which the dev server serves.
+flags `scripts/build-assets.ts` uses (`--minify`), add any other entry points in `BUNDLES`
+(`src/server/services/bundles.ts`), and build to a scratch dir — never to `dist/assets`, which the dev server serves.
 
 ## Ground rules
 

@@ -310,6 +310,7 @@ scripts/
 ├── qa-session.ts               # Mints a QA session cookie so an agent never borrows a human's
 ├── fixtures.ts                 # `bun run fixtures` — loads the persona fixture set (runbooks/FIXTURES.md)
 ├── persona-session.ts          # Mints a session cookie for a fixture persona
+├── build-assets.ts             # Builds and watches every bundle in src/server/services/bundles.ts
 ├── benchmark.ts                # Times the suite, checks and build; saves/compares records
 ├── browser-smoke.test.ts       # Real-browser smoke test — `bun run test:browser`, its own CI job
 └── workspace.ts                # Per-workspace port + dev/test databases (provision/destroy)

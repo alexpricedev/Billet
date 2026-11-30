@@ -344,6 +344,14 @@ exactly, so `http://localhost` vs `http://localhost:3000` rejects every form pos
 `initAssets()` and `getAssetUrl()` no-op unless `NODE_ENV=production`, so asset URLs differ between
 dev and prod. In production the files must already exist in `dist/assets` or startup throws.
 
+Every bundle is named once, in `BUNDLES` (`src/server/services/bundles.ts`). The build and dev
+watchers (`scripts/build-assets.ts`, behind `build:client`, `build:css`, `dev:client` and `dev:css`),
+`BUNDLE_FILENAMES`, production fingerprinting and the layouts' `<link>`/`<script>` tags all read it,
+so a new bundle — a package's included — is one entry. An entry's `inLayout` check decides whether
+the layouts render its tag on this render; leave it off for a bundle a component emits itself, as
+the captcha widget does. Scripts only ever go in `Layout`: `ErrorLayout` and `BaseLayout` ship none.
+`bundles.test.ts` fails the suite if a `package.json` script names an entry point again.
+
 The un-hashed dev bundle is served by `serveDevBundle` (`src/server/utils/static-files.ts`), not
 `serveFile`, and that distinction is load-bearing. `bun build --watch` rewrites `dist/assets/*` in
 place, so a reload can read the file mid-write; `serveFile` would stream those zero bytes as a 200
@@ -364,8 +372,8 @@ editor's test button) deleted the running dev server's bundles, and every page w
 someone ran `bun run build`. Every read of the directory goes through `assetsDir()`
 (`initAssets`, `handleAssetRequest`, `warnOnMissingDevBundles`, and `handleFallback`) so the
 override covers all of them; pass `null` in an `afterEach`/`finally` to restore it. It is
-deliberately not an env var — `--outdir ./dist/assets` is fixed in `package.json`, so pointing a
-deployment somewhere else would only break boot.
+deliberately not an env var — `ASSETS_DIR` in `bundles.ts` is where the build writes, so pointing
+a deployment somewhere else would only break boot.
 
 ### The upstream release is in `.billet-version`, not `package.json`
 
