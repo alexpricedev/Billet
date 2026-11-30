@@ -7,6 +7,30 @@ after a merge is documented here under **Breaking changes**.
 Versions follow [semantic versioning](https://semver.org/): a major bump means a fork needs to
 change its own code after merging.
 
+## 7.3.0
+
+Every client bundle is now named once, in `BUNDLES` (`src/server/services/bundles.ts`). Before, a
+bundle was spelled out in four places that had to agree: the `build:client`, `build:css`,
+`dev:client` and `dev:css` scripts in `package.json`, `BUNDLE_FILENAMES`, production
+fingerprinting, and the `<link>` and `<script>` tags in `layouts.tsx`. Add one to the build and
+forget the layout, and the file built fine and never loaded. The build and dev watchers
+(`scripts/build-assets.ts`), `BUNDLE_FILENAMES`, fingerprinting and the layouts now all read the
+one list, so a new bundle is one entry. An entry with an `inLayout` check is rendered by the
+layouts when the check passes; one without is loaded by a component, as the captcha widget does.
+Built output is byte-identical to 7.2.0.
+
+**No migration, and no fork has code to change** unless it edited the pieces below.
+
+### Breaking changes
+
+- **A fork that added an entry point by editing `build:client`, `build:css`, `dev:client` or
+  `dev:css` in `package.json`, or `BUNDLE_FILENAMES`, must move it to an entry in `BUNDLES`.**
+  `bundles.test.ts` now fails the suite if a `package.json` script runs `bun build` itself, so the
+  merge announces the problem rather than hiding it — but the fix is yours to make.
+- **A fork that edited the `main.css` `<link>` or the `main.js` `<script>` in
+  `src/server/components/layouts.tsx` should re-apply the edit on top of the loops that replace
+  them.** Expect a merge conflict there, and nothing else.
+
 ## 7.2.0
 
 Each migration now runs in its own transaction, together with the row that records it. Before,
