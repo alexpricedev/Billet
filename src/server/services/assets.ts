@@ -1,24 +1,25 @@
+import { ASSETS_DIR, BUNDLES } from "./bundles";
 import { log } from "./logger";
 
 const assetHashes = new Map<string, string>();
 
-// The bundles `bun run build` produces. In production they get fingerprinted and
-// hashed at boot; in development they are served un-hashed straight off disk, so
-// the same list is what tells a missing dev bundle apart from a typo'd URL.
-export const BUNDLE_FILENAMES = ["main.js", "captcha.js", "main.css"];
-// Where the built bundles live. Deliberately not an env var: `--outdir
-// ./dist/assets` is fixed in package.json, so an operator pointing this
-// somewhere else would only break boot. The override exists for tests, which
-// build fixture bundles and then delete the whole directory — with the path
-// hardcoded that deletion took out the real dist/assets of whichever workspace
-// ran the suite, leaving every page unstyled until the next `bun run build`.
+// The bundles `bun run build` produces, from the one list in `bundles.ts`. In
+// production they get fingerprinted and hashed at boot; in development they are
+// served un-hashed straight off disk, so the same list is what tells a missing
+// dev bundle apart from a typo'd URL.
+export const BUNDLE_FILENAMES = BUNDLES.map((bundle) => bundle.name);
+// Where the built bundles live — `ASSETS_DIR`, which the build script writes
+// to. The override exists for tests, which build fixture bundles and then
+// delete the whole directory — with the path hardcoded that deletion took out
+// the real dist/assets of whichever workspace ran the suite, leaving every page
+// unstyled until the next `bun run build`.
 let assetsDirOverride: string | null = null;
 
 export const setAssetsDirForTest = (dir: string | null): void => {
   assetsDirOverride = dir;
 };
 
-export const assetsDir = (): string => assetsDirOverride ?? "dist/assets";
+export const assetsDir = (): string => assetsDirOverride ?? ASSETS_DIR;
 
 export const isBundleFilename = (filename: string): boolean =>
   BUNDLE_FILENAMES.includes(filename);

@@ -27,6 +27,14 @@ what you're adding:
 Both end the same way: add the co-located test (see the `writing-tests` skill) and run
 `bun run check` and `bun run test` (see `verifying-changes`).
 
+## Client bundles
+
+A page's client code goes in the existing `main.js` bundle (`src/client/`). A separate bundle —
+something only some pages load, or a package's browser code — is one entry in `BUNDLES`
+(`src/server/services/bundles.ts`): its `source`, its output `name`, and an `inLayout` check if the
+layouts should render its tag. That one entry is what the build, the dev watchers, serving,
+fingerprinting and the layouts read; don't add a `bun build` to `package.json`.
+
 ## Migrations
 
 New tables go in `src/server/database/migrations/` as `NNN_snake_case.ts`. Create one with
