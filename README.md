@@ -405,6 +405,7 @@ A few small packages built alongside Billet that drop straight in:
 - **[log-digest](https://github.com/alexpricedev/log-digest)** — In-memory log buffer with a pluggable digest sink. Batches `error` / `warn` / `info` entries and hands them off on an interval to email, Slack, or any custom sink — a lightweight alternative to a full observability stack for a single Bun process.
 - **[billet-analytics](https://github.com/alexpricedev/billet-analytics)** — Privacy-first, self-hosted analytics for a Billet app. Page views and referrers land in your own PostgreSQL rather than a third party's dashboard, so the data stays yours and the page needs no tracker script.
 - **[billet-storage](https://github.com/alexpricedev/billet-storage)** — File storage for a Billet app: an S3-compatible bucket in production and a local directory in development, behind one interface, so a dev environment needs no bucket. Ships a route handler that serves the disk store with traversal refused and a fixed content-type allowlist.
+- **[billet-feedback](https://github.com/alexpricedev/billet-feedback)** — Page annotation for a Billet app on staging. Reviewers pin a comment to an element and draw arrows, boxes and labels around it; the feedback lands in your own PostgreSQL, and admins copy each item out of `/admin/feedback` as agent instructions or a GitHub issue body. Needs Billet 7.3.0 or later.
 
 ---
 
